@@ -1,0 +1,10 @@
+.git
+.idea
+**/.DS_Store
+**/*.iml
+**/target
+**/node
+**/node_modules
+**/dist
+frontend/.vscode
+scripts

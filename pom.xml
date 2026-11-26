@@ -14,8 +14,9 @@
     </properties>
 
     <modules>
-        <module>backend</module>
+        <!-- frontend first: backend copies frontend/dist into its jar -->
         <module>frontend</module>
+        <module>backend</module>
     </modules>
 
 </project>
