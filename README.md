@@ -40,25 +40,88 @@ Then open http://localhost:9666.
 
 ### docker compose
 
+#### Setup
+
+Keep the compose file next to (not inside) a clone of this repo, so your server-specific paths stay out of git:
+
+```
+~/Docker/Blog/
+├── docker-compose.yml
+└── src/                 ← git clone https://github.com/FearlessSpiff/smpl-blg.git src
+```
+
+`docker-compose.yml`, here with a prod and a test instance sharing one image:
+
 ```yaml
+x-blog: &blog
+  image: smpl-blog:local
+  restart: unless-stopped
+  user: "1000:1000"              # owner of the image directories, so generated files get the right owner
+  environment: &env
+    TZ: Europe/Zurich
+    IMAGE_PATH: /images
+
 services:
   blog:
-    build: ./smpl-blg            # path to this repo
-    restart: unless-stopped
-    user: "1000:1000"            # owner of the image directory, so generated files get the right owner
+    <<: *blog
+    build: ./src                 # only one service builds; the other reuses the image
+    container_name: smpl-blog
     environment:
+      <<: *env
       SPRING_PROFILES_ACTIVE: prod
-      IMAGE_PATH: /images
-      TZ: Europe/Zurich
+      SERVER_PORT: 9666
     ports:
       - "9666:9666"
     volumes:
       - /path/to/images:/images
+
+  blog-test:
+    <<: *blog
+    container_name: smpl-blog-test
+    environment:
+      <<: *env
+      SPRING_PROFILES_ACTIVE: test
+      SERVER_PORT: 9667
+    ports:
+      - "9667:9667"
+    volumes:
+      - /path/to/test-images:/images
 ```
 
-To update: `git pull && docker compose up -d --build`
+Leave out `blog-test` if you only need one instance.
 
-A second instance (e.g. a test blog) is just another service with a different port (`SERVER_PORT`) and image volume.
+Start it:
+
+```bash
+cd ~/Docker/Blog
+docker compose up -d --build
+```
+
+The first build takes a few minutes (Maven and npm downloads). Later builds are cached.
+
+#### Everyday commands
+
+All of these run from the folder that holds `docker-compose.yml`:
+
+| Task | Command |
+|---|---|
+| Deploy new code | `git -C src pull && docker compose up -d --build` |
+| Pull in Java / OS security patches | `docker compose build --pull && docker compose up -d` |
+| Restart | `docker compose restart` (or `docker compose restart blog-test`) |
+| Logs | `docker compose logs -f blog` |
+| Status | `docker compose ps` |
+| Stop | `docker compose down` |
+
+The container's Java runtime only updates when the image is rebuilt with `--pull`, so do that now and then, and right away when a Java CVE comes out. Check the running version with `docker exec smpl-blog java -version`.
+
+#### Rolling back
+
+```bash
+git -C src log --oneline          # find the last good commit
+git -C src checkout <commit>
+docker compose up -d --build
+git -C src checkout main          # go back to main afterwards
+```
 
 ### Configuration
 
