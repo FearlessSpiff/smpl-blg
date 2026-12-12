@@ -9,15 +9,15 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource/oleo-script": "^5.1.0",
-    "vue": "^3.5.25",
-    "vuetify": "^3.10.2"
+    "@fontsource/oleo-script": "^5.3.1",
+    "vue": "^3.5.47",
+    "vuetify": "^3.13.8"
   },
   "devDependencies": {
     "@mdi/font": "^7.4.47",
     "@mdi/js": "^7.4.47",
-    "@vitejs/plugin-vue": "^6.0.2",
-    "vite": "^7.2.4",
-    "vite-plugin-vuetify": "^2.0.4"
+    "@vitejs/plugin-vue": "^6.1.1",
+    "vite": "^7.3.8",
+    "vite-plugin-vuetify": "^2.1.3"
   }
 }
