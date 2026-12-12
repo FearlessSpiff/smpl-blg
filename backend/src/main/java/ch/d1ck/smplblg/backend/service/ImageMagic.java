@@ -20,10 +20,12 @@ import org.springframework.core.io.FileUrlResource;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.web.util.UriUtils;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -320,7 +322,11 @@ public class ImageMagic {
       width = bufferedImage.getHeight();
     }
     return new Image(
-        "api/v1/images/" + directoryPath.getFileName() + "/" + imageFile.getName(),
+        // encode each path segment so folder/file names with '?', '#', '%' etc. form valid URLs
+        "api/v1/images/"
+            + UriUtils.encodePathSegment(directoryPath.getFileName().toString(), StandardCharsets.UTF_8)
+            + "/"
+            + UriUtils.encodePathSegment(imageFile.getName(), StandardCharsets.UTF_8),
         height,
         width,
         imageFile);
