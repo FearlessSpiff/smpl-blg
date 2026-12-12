@@ -27,7 +27,7 @@ export default {
         .catch((err) => {
           this.error = 'Failed to load images. Please try again later.';
           this.loading = false;
-          if (process.env.NODE_ENV === 'development') {
+          if (import.meta.env.DEV) {
             console.error(err);
           }
         })

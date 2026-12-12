@@ -8,6 +8,14 @@ export default defineConfig({
       vue(),
   vuetify(),
   ],
+  // Vuetify 4: pre-bundle overlay modules together so tooltips inside dialogs stack correctly in dev mode
+  optimizeDeps: {
+    include: [
+      'vuetify/components/VOverlay',
+      'vuetify/components/VDialog',
+      'vuetify/components/VTooltip',
+    ],
+  },
   server: {
     proxy: {
       '/api': 'http://localhost:9666'
