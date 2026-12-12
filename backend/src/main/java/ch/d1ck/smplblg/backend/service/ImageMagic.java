@@ -16,7 +16,6 @@ import org.imgscalr.Scalr;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.FileUrlResource;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -72,9 +71,9 @@ public class ImageMagic {
       throw new SecurityException("Path traversal attempt detected");
     }
 
-    FileUrlResource fileUrlResource = new FileUrlResource(this.imagePath + "/" + path);
-
-    return new InputStreamResource(fileUrlResource.getInputStream());
+    // open the validated path directly; FileUrlResource would parse it as a URL and
+    // cut names containing '?' or '#' short
+    return new InputStreamResource(new FileInputStream(safePath.toFile()));
   }
 
   @Scheduled(initialDelay = 0, fixedDelay = 300000)
